@@ -442,6 +442,145 @@
     data: 0
     type: dword
 
+- name: "9.3.4 | PATCH | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Allow listed management ports through policy"
+  when:
+    - win25cis_rule_9_3_4
+    - not (win_skip_for_test | bool)
+    - win25cis_firewall_policy_mgmt_ports | length > 0
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - patch
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\FirewallRules
+    name: "Lockdown-Mgmt-{{ item.name }}"
+    data: "v2.30|Action=Allow|Active=TRUE|Dir=In|Protocol=6|Profile=Public|LPort={{ item.port }}|Name=Lockdown Mgmt {{ item.name }}|"
+    type: string
+  loop: "{{ win25cis_firewall_policy_mgmt_ports }}"
+
+- name: "9.3.4 | AUDIT | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Read the management port rules in policy"
+  when:
+    - win25cis_rule_9_3_4
+    - not (win_skip_for_test | bool)
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - audit
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\FirewallRules
+  check_mode: false
+  register: discovered_win25cis_firewall_policy_rules
+
+- name: "9.3.4 | PATCH | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Remove management port rules no longer listed"
+  when:
+    - win25cis_rule_9_3_4
+    - not (win_skip_for_test | bool)
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - patch
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\FirewallRules
+    name: "{{ item }}"
+    state: absent
+  loop: "{{ discovered_win25cis_firewall_policy_rules.properties | default({}) | list | select('match', '^Lockdown-Mgmt-') | reject('in', win25cis_firewall_policy_mgmt_ports | map(attribute='name') | map('regex_replace', '^', 'Lockdown-Mgmt-') | list) | list }}"
+
+- name: "9.3.4 | AUDIT | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Warn no management ports allowed through policy"
+  when:
+    - win25cis_rule_9_3_4
+    - not (win_skip_for_test | bool)
+    - win25cis_firewall_policy_mgmt_ports | length == 0
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - audit
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.builtin.debug:
+    msg:
+      - "Warning!! 9.3.4 makes the Public profile ignore local firewall rules and win25cis_firewall_policy_mgmt_ports is empty."
+      - "A host on the Public profile, including a domain controller during boot, loses SSH, RDP and WinRM access."
+      - "List the management ports to keep open in win25cis_firewall_policy_mgmt_ports."
+
+- name: "9.3.4 | AUDIT | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Warn no management ports allowed through policy | Set warning count"
+  when:
+    - win25cis_rule_9_3_4
+    - not (win_skip_for_test | bool)
+    - win25cis_firewall_policy_mgmt_ports | length == 0
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - audit
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '9.3.4'
+
+- name: "9.3.4 | AUDIT | Ensure 'Windows Firewall: Public: Settings: Apply local firewall rules' is set to 'No' | Warn skipped by win_skip_for_test"
+  when:
+    - win25cis_rule_9_3_4
+    - win_skip_for_test | bool
+  tags:
+    - level1-domaincontroller
+    - level1-memberserver
+    - automated
+    - rule_9.3.4
+    - audit
+    - firewall
+    - public
+    - NIST800-171_3.13.1
+    - NIST800-171_3.13.5
+    - NIST800-171_3.13.6
+    - NIST800-53R5_SC-7
+    - NIST800-53R5_SC-7_5
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '9.3.4 - win_skip_for_test'
+
 - name: "9.3.5 | PATCH | Ensure 'Windows Firewall: Public: Settings: Apply local connection security rules' is set to 'No'"
   when: win25cis_rule_9_3_5
   tags:

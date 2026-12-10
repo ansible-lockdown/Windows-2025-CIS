@@ -47,9 +47,9 @@
   ansible.windows.win_user_right:
     name: SeNetworkLogonRight
     users:
-      - Administrators
-      - Authenticated Users
-      - ENTERPRISE DOMAIN CONTROLLERS
+      - S-1-5-32-544
+      - S-1-5-11
+      - S-1-5-9
     action: set
 
 - name: "2.2.3 | PATCH | Ensure Access this computer from the network is set to Administrators, Authenticated Users MS only | Member Server"
@@ -76,9 +76,35 @@
   ansible.windows.win_user_right:
     name: SeNetworkLogonRight
     users:
-      - Administrators
-      - Authenticated Users
+      - S-1-5-32-544
+      - S-1-5-11
     action: set
+
+- name: "2.2.3 | AUDIT | Ensure Access this computer from the network is set to Administrators, Authenticated Users MS only | Warn skipped by win_skip_for_test"
+  when:
+    - win25cis_rule_2_2_3
+    - not prelim_win25cis_is_domain_controller
+    - win_skip_for_test | bool
+  tags:
+    - level1-memberserver
+    - automated
+    - rule_2.2.3
+    - audit
+    - userrights
+    - NIST800-171_3.1.1
+    - NIST800-171_3.1.5
+    - NIST800-171_3.3.8
+    - NIST800-171_3.3.9
+    - NIST800-53R5_AC-2
+    - NIST800-53R5_AC-3
+    - NIST800-53R5_AC-6
+    - NIST800-53R5_AC-6_1
+    - NIST800-53R5_AC-6_7
+    - NIST800-53R5_AU-9_4
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '2.2.3 - win_skip_for_test'
 
 - name: "2.2.4 | PATCH | Ensure Act as part of the operating system is set to No One"
   when: win25cis_rule_2_2_4
@@ -126,7 +152,7 @@
     - NIST800-53R5_AU-9_4
   ansible.windows.win_user_right:
     name: SeMachineAccountPrivilege
-    users: Administrators
+    users: S-1-5-32-544
     action: set
 
 - name: "2.2.6 | PATCH | Ensure Adjust memory quotas for a process is set to Administrators LOCAL SERVICE NETWORK SERVICE"
@@ -151,12 +177,12 @@
   ansible.windows.win_user_right:
     name: SeIncreaseQuotaPrivilege
     users:
-      - Administrators
-      - LOCAL SERVICE
-      - NETWORK SERVICE
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-20
     action: set
 
-- name: "2.2.7 | PATCH |  Ensure Allow log on locally is set to Administrators, ENTERPRISE DOMAIN CONTROLLERS (DC only)"
+- name: "2.2.7 | PATCH | Ensure Allow log on locally is set to Administrators, ENTERPRISE DOMAIN CONTROLLERS (DC only)"
   when:
     - win25cis_rule_2_2_7
     - prelim_win25cis_is_domain_controller
@@ -179,11 +205,11 @@
   ansible.windows.win_user_right:
     name: SeInteractiveLogonRight
     users:
-      - Administrators
-      - ENTERPRISE DOMAIN CONTROLLERS
+      - S-1-5-32-544
+      - S-1-5-9
     action: set
 
-- name: "2.2.8 | PATCH |  Ensure Allow log on locally is set to Administrators (MS only)"
+- name: "2.2.8 | PATCH | Ensure Allow log on locally is set to Administrators (MS only)"
   when:
     - win25cis_rule_2_2_8
     - not prelim_win25cis_is_domain_controller
@@ -206,7 +232,7 @@
   ansible.windows.win_user_right:
     name: SeInteractiveLogonRight
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.9 | PATCH | Ensure 'Allow log on through Remote Desktop Services' is set to 'Administrators' (DC only)"
@@ -233,7 +259,7 @@
   ansible.windows.win_user_right:
     name: SeRemoteInteractiveLogonRight
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.10 | PATCH | Ensure 'Allow log on through Remote Desktop Services' is set to 'Administrators, Remote Desktop Users' (MS Only)"
@@ -260,8 +286,8 @@
   ansible.windows.win_user_right:
     name: SeRemoteInteractiveLogonRight
     users:
-      - Administrators
-      - Remote Desktop Users
+      - S-1-5-32-544
+      - S-1-5-32-555
     action: set
 
 - name: "2.2.11 | PATCH | Ensure 'Back up files and directories' is set to Administrators"
@@ -286,7 +312,7 @@
   ansible.windows.win_user_right:
     name: SeBackupPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.12 | PATCH | Ensure Change the system time is set to Administrators LOCAL SERVICE"
@@ -310,8 +336,8 @@
   ansible.windows.win_user_right:
     name: SeSystemTimePrivilege
     users:
-      - Administrators
-      - LOCAL SERVICE
+      - S-1-5-32-544
+      - S-1-5-19
     action: set
 
 - name: "2.2.13 | PATCH | Ensure Change the time zone is set to Administrators LOCAL SERVICE"
@@ -336,8 +362,8 @@
   ansible.windows.win_user_right:
     name: SeTimeZonePrivilege
     users:
-      - Administrators
-      - LOCAL SERVICE
+      - S-1-5-32-544
+      - S-1-5-19
     action: set
 
 - name: "2.2.14 | PATCH | Ensure Create a pagefile is set to Administrators"
@@ -362,7 +388,7 @@
   ansible.windows.win_user_right:
     name: SeCreatePagefilePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.15 | PATCH | Ensure Create a token object is set to No One"
@@ -411,10 +437,10 @@
   ansible.windows.win_user_right:
     name: SeCreateGlobalPrivilege
     users:
-      - Administrators
-      - LOCAL SERVICE
-      - NETWORK SERVICE
-      - SERVICE
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-20
+      - S-1-5-6
     action: set
 
 - name: "2.2.17 | PATCH | Ensure Create permanent shared objects is set to No One"
@@ -464,7 +490,7 @@
   ansible.windows.win_user_right:
     name: SeCreateSymbolicLinkPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.19 | PATCH | Ensure Create symbolic links is set to Administrators NT VIRTUAL MACHINE\\Virtual Machines MS only | Member Server"
@@ -488,21 +514,21 @@
     - NIST800-53R5_AC-6_7
     - NIST800-53R5_AU-9_4
   block:
-    - name: "2.2.19 | PATCH | Ensure Create symbolic links is set to Administrators NT VIRTUAL MACHINE\\Virtual Machines  |  Without Hyper-v | Member Server"
+    - name: "2.2.19 | PATCH | Ensure Create symbolic links is set to Administrators NT VIRTUAL MACHINE\\Virtual Machines MS only | Without Hyper-V | Member Server"
       when: not win25cis_hyperv_installed
       ansible.windows.win_user_right:
         name: SeCreateSymbolicLinkPrivilege
         users:
-          - Administrators
+          - S-1-5-32-544
         action: set
 
-    - name: "2.2.19 | PATCH | Ensure Create symbolic links is set to Administrators NT VIRTUAL MACHINE\\Virtual Machines MS only | With Hyper-v | Member Server"
+    - name: "2.2.19 | PATCH | Ensure Create symbolic links is set to Administrators NT VIRTUAL MACHINE\\Virtual Machines MS only | With Hyper-V | Member Server"
       when: win25cis_hyperv_installed
       ansible.windows.win_user_right:
         name: SeCreateSymbolicLinkPrivilege
         users:
-          - Administrators
-          - NT VIRTUAL MACHINE\Virtual Machines
+          - S-1-5-32-544
+          - S-1-5-83-0
         action: set
 
 - name: "2.2.20 | PATCH | Ensure Debug programs is set to Administrators"
@@ -527,7 +553,7 @@
   ansible.windows.win_user_right:
     name: SeDebugPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.21 | PATCH | Ensure Deny access to this computer from the network to include Guests DC only | Domain Controller"
@@ -553,7 +579,7 @@
   ansible.windows.win_user_right:
     name: SeDenyNetworkLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.22 | PATCH | Ensure Deny access to this computer from the network to include Guests Local account and member of Administrators group MS only | Member Server"
@@ -580,9 +606,35 @@
   ansible.windows.win_user_right:
     name: SeDenyNetworkLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
       - S-1-5-114
     action: add
+
+- name: "2.2.22 | AUDIT | Ensure Deny access to this computer from the network to include Guests Local account and member of Administrators group MS only | Warn skipped by win_skip_for_test"
+  when:
+    - win25cis_rule_2_2_22
+    - prelim_win25cis_is_domain_member
+    - win_skip_for_test | bool
+  tags:
+    - level1-memberserver
+    - automated
+    - rule_2.2.22
+    - audit
+    - userrights
+    - NIST800-171_3.1.1
+    - NIST800-171_3.1.5
+    - NIST800-171_3.3.8
+    - NIST800-171_3.3.9
+    - NIST800-53R5_AC-2
+    - NIST800-53R5_AC-3
+    - NIST800-53R5_AC-6
+    - NIST800-53R5_AC-6_1
+    - NIST800-53R5_AC-6_7
+    - NIST800-53R5_AU-9_4
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '2.2.22 - win_skip_for_test'
 
 - name: "2.2.23 | PATCH | Ensure Deny log on as a batch job to include Guests"
   when: win25cis_rule_2_2_23
@@ -606,7 +658,7 @@
   ansible.windows.win_user_right:
     name: SeDenyBatchLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.24 | PATCH | Ensure Deny log on as a service to include Guests"
@@ -631,7 +683,7 @@
   ansible.windows.win_user_right:
     name: SeDenyServiceLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.25 | PATCH | Ensure Deny log on locally to include Guests"
@@ -656,7 +708,7 @@
   ansible.windows.win_user_right:
     name: SeDenyInteractiveLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
 
 - name: "2.2.26 | PATCH | Ensure Deny log on through Remote Desktop Services to include Guests DC only | Domain Controller"
@@ -683,8 +735,34 @@
   ansible.windows.win_user_right:
     name: SeDenyRemoteInteractiveLogonRight
     users:
-      - Guests
+      - S-1-5-32-546
     action: add
+
+- name: "2.2.26 | AUDIT | Ensure Deny log on through Remote Desktop Services to include Guests DC only | Warn skipped by win_skip_for_test"
+  when:
+    - win25cis_rule_2_2_26
+    - prelim_win25cis_is_domain_controller
+    - win_skip_for_test | bool
+  tags:
+    - level1-domaincontroller
+    - automated
+    - rule_2.2.26
+    - audit
+    - guest
+    - NIST800-171_3.1.1
+    - NIST800-171_3.1.5
+    - NIST800-171_3.3.8
+    - NIST800-171_3.3.9
+    - NIST800-53R5_AC-2
+    - NIST800-53R5_AC-3
+    - NIST800-53R5_AC-6
+    - NIST800-53R5_AC-6_1
+    - NIST800-53R5_AC-6_7
+    - NIST800-53R5_AU-9_4
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '2.2.26 - win_skip_for_test'
 
 - name: "2.2.27 | PATCH | Ensure Deny log on through Remote Desktop Services is set to Guests Local account MS only | Member Server"
   when:
@@ -710,9 +788,35 @@
   ansible.windows.win_user_right:
     name: SeDenyRemoteInteractiveLogonRight
     users:
-      - Guests
-      - Local Account
+      - S-1-5-32-546
+      - S-1-5-113
     action: set
+
+- name: "2.2.27 | AUDIT | Ensure Deny log on through Remote Desktop Services is set to Guests Local account MS only | Warn skipped by win_skip_for_test"
+  when:
+    - win25cis_rule_2_2_27
+    - prelim_win25cis_is_domain_member
+    - win_skip_for_test | bool
+  tags:
+    - level1-memberserver
+    - automated
+    - rule_2.2.27
+    - audit
+    - guest
+    - NIST800-171_3.1.1
+    - NIST800-171_3.1.5
+    - NIST800-171_3.3.8
+    - NIST800-171_3.3.9
+    - NIST800-53R5_AC-2
+    - NIST800-53R5_AC-3
+    - NIST800-53R5_AC-6
+    - NIST800-53R5_AC-6_1
+    - NIST800-53R5_AC-6_7
+    - NIST800-53R5_AU-9_4
+  ansible.builtin.import_tasks:
+    file: warning_facts.yml
+  vars:
+    warn_control_id: '2.2.27 - win_skip_for_test'
 
 - name: "2.2.28 | PATCH | Ensure Enable computer and user accounts to be trusted for delegation is set to Administrators DC only | Domain Controller"
   when:
@@ -737,7 +841,7 @@
     - NIST800-53R5_AU-9_4
   ansible.windows.win_user_right:
     name: SeEnableDelegationPrivilege
-    users: Administrators
+    users: S-1-5-32-544
     action: set
 
 - name: "2.2.29 | PATCH | Ensure Enable computer and user accounts to be trusted for delegation is set to No One MS only | Member Server"
@@ -788,7 +892,7 @@
   ansible.windows.win_user_right:
     name: SeRemoteShutdownPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.31 | PATCH | Ensure Generate security audits is set to LOCAL SERVICE, NETWORK SERVICE"
@@ -845,8 +949,8 @@
       ansible.windows.win_user_right:
         name: SeAuditPrivilege
         users:
-          - LOCAL SERVICE
-          - NETWORK SERVICE
+          - S-1-5-19
+          - S-1-5-20
           - S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229
         action: set
 
@@ -894,10 +998,10 @@
   ansible.windows.win_user_right:
     name: SeImpersonatePrivilege
     users:
-      - Administrators
-      - LOCAL SERVICE
-      - NETWORK SERVICE
-      - SERVICE
+      - S-1-5-32-544
+      - S-1-5-19
+      - S-1-5-20
+      - S-1-5-6
     action: set
 
 - name: "2.2.33 | PATCH | Ensure Impersonate a client after authentication is set to Administrators LOCAL SERVICE, NETWORK SERVICE, SERVICE and when the Web Server IIS Role with Web Services Role Service is installed IIS IUSRS MS only"
@@ -928,10 +1032,10 @@
       ansible.windows.win_user_right:
         name: SeImpersonatePrivilege
         users:
-          - Administrators
-          - LOCAL SERVICE
-          - NETWORK SERVICE
-          - SERVICE
+          - S-1-5-32-544
+          - S-1-5-19
+          - S-1-5-20
+          - S-1-5-6
         action: set
 
     - name: "2.2.33 | PATCH | Ensure Impersonate a client after authentication is set to Administrators LOCAL SERVICE, NETWORK SERVICE, SERVICE and when the Web Server IIS Role with Web Services Role Service is installed IIS IUSRS MS only | IIS installed"
@@ -939,11 +1043,11 @@
       ansible.windows.win_user_right:
         name: SeImpersonatePrivilege
         users:
-          - Administrators
-          - IIS_IUSRS
-          - LOCAL SERVICE
-          - NETWORK SERVICE
-          - SERVICE
+          - S-1-5-32-544
+          - S-1-5-32-568
+          - S-1-5-19
+          - S-1-5-20
+          - S-1-5-6
         action: set
 
 - name: "2.2.34 | PATCH | Ensure Increase scheduling priority is set to Administrators Window Manager\\Window Manager Group"
@@ -992,7 +1096,7 @@
   ansible.windows.win_user_right:
     name: SeLoadDriverPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.36 | PATCH | Ensure Lock pages in memory is set to No One"
@@ -1042,7 +1146,7 @@
     - NIST800-53R5_AU-9_4
   ansible.windows.win_user_right:
     name: SeBatchLogonRight
-    users: Administrators
+    users: S-1-5-32-544
     action: set
 
 - name: "2.2.38 | PATCH | Ensure 'Manage auditing and security log' is set to Administrators DC only | Domain Controller"
@@ -1072,7 +1176,7 @@
       ansible.windows.win_user_right:
         name: SeSecurityPrivilege
         users:
-          - Administrators
+          - S-1-5-32-544
         action: set
 
     - name: "2.2.38 | PATCH | Ensure 'Manage auditing and security log' is set to Administrators DC only | Set Exchange Server Groups | Domain Controller"
@@ -1080,7 +1184,7 @@
       ansible.windows.win_user_right:
         name: SeSecurityPrivilege
         users:
-          - Administrators
+          - S-1-5-32-544
           - Exchange Servers
         action: set
 
@@ -1108,7 +1212,7 @@
   ansible.windows.win_user_right:
     name: SeSecurityPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.40 | PATCH | Ensure Modify an object label is set to No One"
@@ -1158,7 +1262,7 @@
   ansible.windows.win_user_right:
     name: SeSystemEnvironmentPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.42 | PATCH | Ensure Perform volume maintenance tasks is set to Administrators"
@@ -1184,7 +1288,7 @@
   ansible.windows.win_user_right:
     name: SeManageVolumePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.43 | PATCH | Ensure Profile single process is set to Administrators"
@@ -1210,7 +1314,7 @@
   ansible.windows.win_user_right:
     name: SeProfileSingleProcessPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.44 | PATCH | Ensure Profile system performance is set to Administrators NT SERVICE\\WdiServiceHost"
@@ -1237,8 +1341,8 @@
   ansible.windows.win_user_right:
     name: SeSystemProfilePrivilege
     users:
-      - Administrators
-      - NT SERVICE\WdiServiceHost
+      - S-1-5-32-544
+      - S-1-5-80-3139157870-2983391045-3678747466-658725712-1809340420
     action: set
 
 - name: "2.2.45 | PATCH | Ensure Replace a process level token is set to LOCAL SERVICE NETWORK SERVICE"
@@ -1264,8 +1368,8 @@
   ansible.windows.win_user_right:
     name: SeAssignPrimaryTokenPrivilege
     users:
-      - LOCAL SERVICE
-      - NETWORK SERVICE
+      - S-1-5-19
+      - S-1-5-20
     action: set
 
 - name: "2.2.46 | PATCH | Ensure 'Restore files and directories' is set to Administrators"
@@ -1291,7 +1395,7 @@
   ansible.windows.win_user_right:
     name: SeRestorePrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.47 | PATCH | Ensure Shut down the system is set to Administrators"
@@ -1317,7 +1421,7 @@
   ansible.windows.win_user_right:
     name: SeShutdownPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set
 
 - name: "2.2.48 | PATCH | Ensure Synchronize directory service data is set to No One DC only | Domain Controller"
@@ -1368,5 +1472,5 @@
   ansible.windows.win_user_right:
     name: SeTakeOwnershipPrivilege
     users:
-      - Administrators
+      - S-1-5-32-544
     action: set

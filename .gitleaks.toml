@@ -1,0 +1,8 @@
+# The detect-secrets baseline was removed, but its hashed entries stay in git
+# history. This allowlist keeps a history-wide gitleaks scan from reporting them.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignore the removed detect_secrets baseline file in history"
+paths = ['''.secrets.baseline''']

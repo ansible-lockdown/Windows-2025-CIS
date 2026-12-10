@@ -16,7 +16,9 @@
   ansible.builtin.assert:
     that:
       - ansible_facts['os_family'] == 'Windows'
-      - ansible_facts['distribution'] is regex('Microsoft Windows Server 2025')
+      - ansible_facts['os_product_type'] in ['server', 'domain_controller']
+      - ansible_facts['distribution_version'] is version('10.0.26100', '>=')
+      - ansible_facts['distribution_version'] is version('10.0.26101', '<')
     success_msg: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_major_version'] }} is the detected operating system."
     fail_msg: "This role can only be run against Windows Server 2025 Editions. {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_major_version'] }} is not supported."
 

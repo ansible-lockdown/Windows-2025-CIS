@@ -3,7 +3,7 @@
 - name: "18.4.1 | PATCH | Ensure Apply UAC restrictions to local accounts on network logons is set to Enabled MS only | Member Server"
   when:
     - win25cis_rule_18_4_1
-    - not prelim_win25cis_is_domain_controller
+    - prelim_win25cis_is_domain_member
   tags:
     - level1-memberserver
     - automated

@@ -7,8 +7,6 @@ setup_audit: false
 
 # enable audits to run - this runs the audit and gets the latest content
 run_audit: false
-# Run heavy tests - some tests can have more impact on a system
-audit_run_heavy_tests: false
 ## Only run Audit do not remediate
 audit_only: false
 
@@ -97,6 +95,9 @@ audit_log_dir: 'C:\ProgramData\audit_logs'
 # LE_audit_setup.yml asserts this is non-empty when the method is 'download', so
 # an unset value fails with a clear message rather than fetching nothing.
 audit_bin_url: "https://github.com/krameff/syver/releases/download/{{ audit_bin_version.release }}/syver-windows-"
+# A mirror behind basic authentication: set audit_bin_url_username and
+# audit_bin_url_password (vault the password). Both are unset by default and
+# omitted from the download when unset.
 
 ### syver Audit Benchmark file ###
 ## managed by the control audit_content
@@ -165,19 +166,6 @@ win25cis_ansible_facts_path: 'C:\ProgramData\ansible\facts.d'
 ## win25cis_ngws, gates the role as well and is in defaults/main/main.yml.
 win25cis_level_1: true
 win25cis_level_2: true
-
-## Which CIS profile applies. A host is either a domain controller or it is not,
-## so this is one value rather than a pair of booleans that can disagree.
-## run_audit.ps1 derives it from Win32_ComputerSystem.DomainRole and passes it
-## in, so it is detected rather than declared; the bridge template below sets it
-## from the role's own prelim facts. CIS treats any server that is not a DC as a
-## Member Server, standalone included.
-win25cis_system_role: 'memberserver'
-
-## Written by run_audit.ps1 before the audit runs. One collection pass replaces
-## a secedit/auditpol shell-out per control.
-win25cis_policy_snapshot: 'C:\Windows\Temp\win25cis_policy_snapshot.txt'
-win25cis_snapshot_dir: 'C:\Windows\Temp\win25cis_snapshot'
 
 audit_results: |
   The{% if not audit_only %} pre remediation{% endif %} audit results are: {{ pre_audit_results }}

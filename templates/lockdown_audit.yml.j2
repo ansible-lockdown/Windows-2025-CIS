@@ -6,8 +6,6 @@
 benchmark_version: {{ benchmark_version }}
 timeout_ms: {{ audit_cmd_timeout }}
 
-run_heavy_tests: {{ audit_run_heavy_tests }}
-
 ##
 ## Rule-specific switches
 ##
@@ -37,7 +35,9 @@ win25cis_domain_firewall_log_path: {{ win25cis_domain_firewall_log_path | to_jso
 win25cis_domain_firewall_log_size: {{ win25cis_domain_firewall_log_size | to_json }}
 win25cis_domain_member_maximum_password_age: {{ win25cis_domain_member_maximum_password_age | to_json }}
 win25cis_enable_netbios_policy: {{ win25cis_enable_netbios_policy | to_json }}
+win25cis_exchange_server_running: {{ win25cis_exchange_server_running | default(false) | to_json }}
 win25cis_force_kerberos_for_rpc: {{ win25cis_force_kerberos_for_rpc | to_json }}
+win25cis_hyperv_installed: {{ win25cis_hyperv_installed | default(false) | to_json }}
 win25cis_idle_rdp_session_disconnect_time: {{ win25cis_idle_rdp_session_disconnect_time | to_json }}
 win25cis_iis_and_web_services_installed: {{ win25cis_iis_and_web_services_installed | default(false) | to_json }}
 win25cis_inactivity_timeout_seconds: {{ win25cis_inactivity_timeout_seconds | to_json }}
@@ -62,7 +62,6 @@ win25cis_minimum_password_length: {{ win25cis_minimum_password_length | to_json 
 win25cis_netbt_nodetype: {{ win25cis_netbt_nodetype | to_json }}
 win25cis_ngws: {{ win25cis_ngws | to_json }}
 win25cis_password_expiry_warning_days: {{ win25cis_password_expiry_warning_days | to_json }}
-win25cis_policy_snapshot: {{ win25cis_policy_snapshot | to_json }}
 win25cis_private_firewall_log_path: {{ win25cis_private_firewall_log_path | to_json }}
 win25cis_private_firewall_log_size: {{ win25cis_private_firewall_log_size | to_json }}
 win25cis_public_firewall_log_path: {{ win25cis_public_firewall_log_path | to_json }}
@@ -545,7 +544,6 @@ win25cis_security_max_log_file_size: {{ win25cis_security_max_log_file_size | to
 win25cis_setup_max_log_file_size: {{ win25cis_setup_max_log_file_size | to_json }}
 win25cis_smb_auto_disconnect_time: {{ win25cis_smb_auto_disconnect_time | to_json }}
 win25cis_smb_server_name_hardening_level: {{ win25cis_smb_server_name_hardening_level | to_json }}
-win25cis_snapshot_dir: {{ win25cis_snapshot_dir | to_json }}
 win25cis_system_max_log_file_size: {{ win25cis_system_max_log_file_size | to_json }}
 win25cis_system_role: {{ ('domaincontroller' if prelim_win25cis_is_domain_controller else 'standalone' if prelim_win25cis_is_standalone else 'memberserver') | to_json }}
 win25cis_virtualization_based_security_level: {{ win25cis_virtualization_based_security_level | to_json }}

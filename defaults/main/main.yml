@@ -48,13 +48,13 @@ skip_reboot: true
 # ║                                                                               ║
 # ║  Skips tasks that may cause disruptive changes to the system during testing.  ║
 # ║                                                                               ║
-# ║  2.2.3 and 2.2.22 sever the control connection by removing the ACCOUNT's      ║
-# ║  network logon right, not by stopping a service. 2.2.22 puts S-1-5-114        ║
-# ║  (Local account and member of Administrators group) into                      ║
-# ║  SeDenyNetworkLogonRight, so a LOCAL admin can no longer connect and sshd      ║
-# ║  resets at the first auth packet. Both are gated is_domain_member, so they    ║
-# ║  are inert on a standalone host and on a DC - they only bite once a member    ║
-# ║  server is joined. Manage a domain-joined host with a DOMAIN account.         ║
+# ║  2.2.22 puts S-1-5-114 (Local account and member of Administrators group)     ║
+# ║  into SeDenyNetworkLogonRight, so a LOCAL admin can no longer connect and     ║
+# ║  sshd resets at the first auth packet. It is gated is_domain_member, so it    ║
+# ║  only bites once a member server is joined. 2.2.3 sets the network logon      ║
+# ║  right on any non-DC host. Manage a domain-joined host with a DOMAIN account. ║
+# ║                                                                               ║
+# ║  Each skipped control raises a warning ('<id> - win_skip_for_test').          ║
 # ║                                                                               ║
 # ║  Controls that will be skipped:                                               ║
 # ║    win25cis_rule_2_2_3        - Network logon rights *Breaks Domain Member*   ║
@@ -63,6 +63,7 @@ skip_reboot: true
 # ║    win25cis_rule_2_2_27       - Breaks Local Admin Connection                 ║
 # ║    win25cis_rule_2_3_1_3      - Rename default administrator account          ║
 # ║    win25cis_rule_9_3_4        - Enables Firewall Public Rules *Breaks Reboot* ║
+# ║                                 see win25cis_firewall_policy_mgmt_ports       ║
 # ║    win25cis_rule_18_10_89_1_1 - Disables WinRM Allow Client Basic Auth        ║
 # ║    win25cis_rule_18_10_89_1_2 - Disables Client Allow Unencrypted Traffic     ║
 # ║    win25cis_rule_18_10_89_1_3 - Disallow Digest Authentication                ║
@@ -248,6 +249,8 @@ win25cis_rule_9_3_1: true
 win25cis_rule_9_3_2: true
 win25cis_rule_9_3_3: true
 # Setting win25cis_rule_9_3_4 Control To True Will Break Ansible Connection
+# A domain controller boots onto the Public profile, so 9.3.4 closes every port it opens with a
+# local rule (SSH, RDP, WinRM) - list the ports to keep in win25cis_firewall_policy_mgmt_ports.
 # Setting win_skip_for_test: true -- will skip the controls here even if they are set to true.
 win25cis_rule_9_3_4: true
 win25cis_rule_9_3_5: true
@@ -622,7 +625,7 @@ win25cis_minimum_password_length: 14
 # tasks/section_1/section_1.2.x.yml between 1.2.2 and 1.2.1, where it re-reads the pair and lowers
 # ResetLockoutCount only when the current value exceeds the target duration, which is the one
 # state in which writing the duration first is rejected.
-# win25cis_account_lockout_duration is the  policy setting determines the length of time that
+# win25cis_account_lockout_duration is the policy setting that determines the length of time that
 # must pass before a locked account is unlocked and a user can try to log on again.
 # NOTE: If the value for this policy setting is configured to 0, locked-out accounts will remain locked-out
 # until an administrator manually unlocks them.
@@ -631,7 +634,7 @@ win25cis_minimum_password_length: 14
 win25cis_account_lockout_duration: 15
 
 # 1.2.2
-# win25cis_lockout_bad_count is the policy setting that determines the number of failed logon
+# win25cis_bad_login_lockout_count is the policy setting that determines the number of failed logon
 # attempts before the account is locked.
 # The recommended state for this setting is: 5 or fewer invalid logon attempt(s), but not 0.
 # Default: 5
@@ -647,7 +650,7 @@ win25cis_allow_admin_account_lockout: 1
 # 1.2.4
 # win25cis_account_lockout_counter_reset is the policy setting that determines the length of time before the
 # Account lockout threshold resets to zero. The default value for this policy setting is Not Defined.
-# NOTE: If the Account lockout threshold is defined (win25cis_account_lockout_duration), this reset
+# NOTE: If the Account lockout threshold is defined (win25cis_bad_login_lockout_count), this reset
 # time must be less than or equal to the value for the Account lockout duration setting.
 # The recommended state for this setting is: 15 or more minute(s).
 # Default: 15
@@ -672,7 +675,7 @@ win25cis_account_lockout_counter_reset: 15
 win25cis_apply_generate_security_audits_on_iis_adfs: false
 
 # 2.2.33
-# win25cis_iis_and_web_services_installed allows the Ansible to properly configure the member server with
+# win25cis_iis_and_web_services_installed allows Ansible to properly configure the member server with
 # IIS_IUSRS' (MS only) (when the Web Server (IIS) Role with Web Services Role Service is installed)'
 # Discovered in prelim with win_feature_info; not set here.
 
@@ -680,7 +683,9 @@ win25cis_apply_generate_security_audits_on_iis_adfs: false
 # Window Manager\Window Manager Group only exists on non-Core installations
 # windows_installation_type should be 'Server Core' for Core installations
 # This is a variable to determine if Windows Manager should be included in this step
-win25cis_increase_scheduling_priority_users: '{{ ["Administrators"] if (prelim_windows_installation_type == "Server Core") else (["Administrators", "Window Manager\Window Manager Group"]) }}'
+# Built-in accounts by SID, which every display language resolves. S-1-5-32-544 is Administrators,
+# S-1-5-90-0 is Window Manager\Window Manager Group.
+win25cis_increase_scheduling_priority_users: '{{ ["S-1-5-32-544"] if (prelim_windows_installation_type == "Server Core") else (["S-1-5-32-544", "S-1-5-90-0"]) }}'
 
 # 2.2.38
 # win25cis_exchange_server_running is the policy setting that determines which users can change the auditing options for
@@ -754,7 +759,7 @@ win25cis_cached_logons_count: 1
 win25cis_password_expiry_warning_days: 14
 
 # 2.3.7.9
-# win25cis_sc_remove_option is the setting determines what happens when the smart card for a logged-on user is removed from the smart card reader.
+# win25cis_sc_remove_option is the setting that determines what happens when the smart card for a logged-on user is removed from the smart card reader.
 # Note: Possible Valid Settings
 # 1 - Lock Workstation
 # 2 - Force Logoff
@@ -770,7 +775,7 @@ win25cis_sc_remove_option: 1
 win25cis_smb_auto_disconnect_time: 15
 
 # 2.3.9.5
-# win25cis_smb_server_name_hardening_level is the policy setting controls the level of validation a computer with shared
+# win25cis_smb_server_name_hardening_level is the policy setting that controls the level of validation a computer with shared
 # folders or printers (the server) performs on the service principal name (SPN) that is provided by the client computer when
 # it establishes a session using the server message block (SMB) protocol.
 # Note: Possible Valid Settings
@@ -788,7 +793,7 @@ win25cis_smb_server_name_hardening_level: 1
 win25cis_legacy_rc4_hmac_md5_support: false
 
 # 2.3.11.8
-# win25cis_ldap_client_confidentiality is the policy setting determines the level of data encryption that is requested on behalf of
+# win25cis_ldap_client_confidentiality is the policy setting that determines the level of data encryption that is requested on behalf of
 # clients that issue LDAP BIND requests. Configuring this setting to Require signing also conforms to the benchmark.
 # The recommended state for this setting is: Negotiate signing.
 # Note: Possible Valid Settings
@@ -798,7 +803,7 @@ win25cis_legacy_rc4_hmac_md5_support: false
 win25cis_ldap_client_confidentiality: 1
 
 # 2.3.11.9
-# win25cis_ldap_client_integrity is the policy setting determines the level of data signing that is requested on
+# win25cis_ldap_client_integrity is the policy setting that determines the level of data signing that is requested on
 # behalf of clients that issue LDAP BIND requests. Configuring this setting to Require signing also conforms to the benchmark.
 # The recommended state for this setting is: Negotiate signing.
 # Note: Possible Valid Settings
@@ -808,7 +813,7 @@ win25cis_ldap_client_confidentiality: 1
 win25cis_ldap_client_integrity: 1
 
 # 2.3.11.14
-# win25cis_restrict_sending_ntlm_traffic is the policy setting allows the auditing of outgoing NTLM traffic.
+# win25cis_restrict_sending_ntlm_traffic is the policy setting that allows the auditing of outgoing NTLM traffic.
 # Events for this policy are recorded in the operational event log (e.g. Applications and Services
 # Log\Microsoft\Windows\NTLM). Configuring this setting to Deny All also conforms to the benchmark.
 # The recommended state for this setting is: Audit All.
@@ -819,7 +824,7 @@ win25cis_ldap_client_integrity: 1
 win25cis_restrict_sending_ntlm_traffic: 1
 
 # 2.3.17.2
-# win25cis_consent_prompt_behavior_admin is the policy setting controls the behavior of the elevation prompt for administrators.
+# win25cis_consent_prompt_behavior_admin is the policy setting that controls the behavior of the elevation prompt for administrators.
 # Configuring this setting to Prompt for credentials on the secure desktop also conforms to the benchmark.
 # The recommended state for this setting is: Prompt for consent on the secure desktop.
 # Note: Possible Valid Settings
@@ -843,13 +848,13 @@ win25cis_domain_firewall_log_path: '%SystemRoot%\System32\logfiles\firewall\doma
 win25cis_domain_firewall_log_size: 16384
 
 # 9.2.4
-# private_firewall_log_path is the path to the private firewall log files. The control suggests %SystemRoot%\System32\logfiles\firewall\privatefw.log
+# win25cis_private_firewall_log_path is the path to the private firewall log files. The control suggests %SystemRoot%\System32\logfiles\firewall\privatefw.log
 # This is a variable to give some leeway on where to store these log files
 # Default: '%SystemRoot%\System32\logfiles\firewall\privatefw.log'
 win25cis_private_firewall_log_path: '%SystemRoot%\System32\logfiles\firewall\privatefw.log'
 
 # 9.2.5
-# private_firewall_log_size is the size of the log file
+# win25cis_private_firewall_log_size is the size of the log file
 # To conform to CIS standards the value should be 16,384 or greater. Value is in KB
 # Default: 16384
 win25cis_private_firewall_log_size: 16384
@@ -861,10 +866,28 @@ win25cis_private_firewall_log_size: 16384
 win25cis_public_firewall_log_path: '%SystemRoot%\System32\logfiles\firewall\publicfw.log'
 
 # 9.3.7
-# public_firewall_log_size is the size of the log file
+# win25cis_public_firewall_log_size is the size of the log file
 # To conform to CIS standards the value should be 16,384 or greater. Value is in KB
 # Default: 16384
 win25cis_public_firewall_log_size: 16384
+
+# 9.3.4
+# win25cis_firewall_policy_mgmt_ports lists inbound TCP ports to keep open on the Public profile
+# once 9.3.4 sets 'Apply local firewall rules' to No. Local rules (the OpenSSH rule, RDP, WinRM)
+# are then ignored on Public, and a domain controller boots onto Public before AD DS starts, so it
+# loses all remote access until the profile is re-detected.
+# Each entry is written as a policy firewall rule (Lockdown-Mgmt-<name>), which 9.3.4 does not ignore.
+# A Lockdown-Mgmt-* rule whose entry is removed from the list is deleted on the next run.
+# This keeps management access only: on a domain controller, AD services (DNS, Kerberos, LDAP) stay
+# blocked on Public until the profile is re-detected (Get-NetAdapter | Restart-NetAdapter).
+# Only applied when 9.3.4 runs (win25cis_rule_9_3_4: true and win_skip_for_test: false). Turning
+# 9.3.4 off later leaves the policy and its Lockdown-Mgmt-* rules in place; remove them by hand.
+# Nothing is opened unless you list it; an empty list adds a warning to the run summary.
+# Each entry needs a name (used in the rule name) and a port, for example:
+#   - name: ssh
+#     port: 22
+# Default: []
+win25cis_firewall_policy_mgmt_ports: []
 
 # Section 18 Variables
 
@@ -907,7 +930,7 @@ win25cis_enable_netbios_policy: 2
 win25cis_invalid_authentication_delay_time: 2000
 
 # 18.7.6
-# win25cis_force_kerberos_for_rpc is the policy setting controls which protocols incoming Remote Procedure Call (RPC) connections to the
+# win25cis_force_kerberos_for_rpc is the policy setting that controls which protocols incoming Remote Procedure Call (RPC) connections to the
 # print spooler are allowed to use.
 # The recommended state for this setting is: Enabled: Negotiate or higher.
 # 0 - Negotiate
@@ -916,7 +939,7 @@ win25cis_invalid_authentication_delay_time: 2000
 win25cis_force_kerberos_for_rpc: 0
 
 # 18.9.5.2
-# win25cis_virtualization_based_security_level is the policy setting specifies whether Virtualization Based Security (VBS) is enabled.
+# win25cis_virtualization_based_security_level is the policy setting that specifies whether Virtualization Based Security (VBS) is enabled.
 # VBS uses the Windows Hypervisor to provide support for security services.
 # The recommended state for this setting is: Secure Boot or Secure Boot and DMA Protection.
 # 1 - Secure Boot
@@ -965,7 +988,7 @@ win25cis_laps_postauthenticationresetdelay_value: 8
 win25cis_laps_postauthenticationactions_value: 3
 
 # 18.9.39.1
-# win25cis_roca_configuration is the This policy setting allows you to configure how Domain Controllers handle Windows
+# win25cis_roca_configuration is the policy setting that allows you to configure how Domain Controllers handle Windows
 # Hello for Business (WHfB) keys that are vulnerable to the "Return of Coppersmith´s attack" (ROCA) vulnerability.
 # The recommended state for this setting is: Enabled: Audit. Configuring this setting to Enabled: Block also conforms to the benchmark.
 # 1 - Enabled: Audit
@@ -1005,7 +1028,7 @@ win25cis_security_max_log_file_size: 196608
 
 # 18.10.26.3.2
 # win25cis_setup_max_log_file_size is the setting that specifies the maximum size of the log file in kilobytes. The maximum log file size can be
-# configured between 1 megabyte (1,024 kilobytes) and 4 terabytes (4,194,240 kilobytes) in kilobyte increments.#
+# configured between 1 megabyte (1,024 kilobytes) and 4 terabytes (4,194,240 kilobytes) in kilobyte increments.
 # The recommended state for this setting is: Enabled: 32,768 or greater.
 # Default: 32768
 win25cis_setup_max_log_file_size: 32768

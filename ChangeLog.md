@@ -1,5 +1,34 @@
 # ChangeLog
 
+## CIS Benchmark 1.0.0
+## December 2026 - QA fixes
+
+  - ci: PR pipelines triggered by pull_request, not pull_request_target; fork and Dependabot PRs skipped
+  - ci: first-interaction welcome job removed
+  - ci: PR pipelines merged into lockdown_workflow.yml
+  - ci: each run publishes its result as a pipeline badge
+  - ci: test instance destroyed unless debug is enabled
+  - ci: Dependabot update target set to the 1.0.0 benchmark line
+  - ci: actions/checkout 7.0.1
+  - ci: actions.lock added
+  - README: pipeline badges read the published results
+  - README rendered from the canonical template
+  - fix: OS check matches Windows Server 2025 by product type and build
+  - fix: 18.4.1 applied on domain members only, not standalone servers
+  - fix: section 17 audit policy read and set by subcategory GUID, works on non-English hosts
+  - fix: section 2.2 user rights set by well-known SID, works on non-English hosts
+  - fix: 1.2.4 follows the lockout duration 1.2.1 actually wrote
+  - feat: warning for every control skipped by win_skip_for_test
+  - feat: 9.3.4 keeps listed management ports open, win25cis_firewall_policy_mgmt_ports
+  - feat: Hyper-V and Exchange feature facts passed to the audit
+  - remove: unused audit_run_heavy_tests, win25cis_system_role, win25cis_policy_snapshot and win25cis_snapshot_dir defaults
+  - docs: audit_bin_url_username and audit_bin_url_password documented
+  - docs: defaults comments corrected
+  - title: 18.6.14.1 and 18.10.57.3.10.1 closing quotes restored
+  - style: 2.2.7, 2.2.8 and 2.2.19 task name spacing
+  - chore: .gitleaks.toml restored with the detect-secrets baseline allowlist
+  - chore: galaxy tags trimmed to 20
+
 ## CIS Benchmark v1.0.0
 ## October 2026 Updates
 

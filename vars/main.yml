@@ -34,3 +34,22 @@ discovered_win25cis_current_lockout_reset: 0
 # Default setting, this should not be changed
 # and is overridden if a task that changed sets the value if required.
 reboot_host: false
+
+# 1.2.1 and 1.2.4 read LockoutDuration and ResetLockoutCount as 1.2.2 left them.
+lockout_policy_read_script: |
+  $ErrorActionPreference = 'Stop'
+  # Cmdlets, operators and $Matches only - no .NET method calls - so this still
+  # runs where PowerShell is in Constrained Language Mode. secedit must write to
+  # a path that does not already exist or the export drops its [Unicode] header.
+  $cfg = Join-Path $env:TEMP "cis_lockout_$PID.inf"
+  Remove-Item -LiteralPath $cfg -Force -ErrorAction SilentlyContinue
+  secedit /export /areas SECURITYPOLICY /cfg $cfg /quiet | Out-Null
+  $content = Get-Content -LiteralPath $cfg
+  Remove-Item -LiteralPath $cfg -Force -ErrorAction SilentlyContinue
+  $duration = 0
+  $reset = 0
+  foreach ($line in $content) {
+    if ($line -match '^LockoutDuration\s*=\s*(\d+)') { $duration = $Matches[1] }
+    if ($line -match '^ResetLockoutCount\s*=\s*(\d+)') { $reset = $Matches[1] }
+  }
+  "$duration $reset"

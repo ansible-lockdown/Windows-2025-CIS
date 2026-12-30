@@ -110,3 +110,28 @@
         win25cis_iis_and_web_services_installed: "{{ prelim_win25cis_webserver_feature.features | default([]) | selectattr('installed') | list | length > 0 }}"
         win25cis_adfs_installed: "{{ prelim_win25cis_adfs_feature.features | default([]) | selectattr('installed') | list | length > 0 }}"
         win25cis_exchange_server_running: "{{ prelim_win25cis_exchange_service.exists | default(false) }}"
+
+- name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID"
+  when: win25cis_section17
+  tags: always
+  block:
+    - name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID | Read the audit policy backup"
+      ansible.windows.win_shell: |
+        $backup = Join-Path $env:TEMP 'lockdown_auditpol.csv'
+        auditpol /backup /file:"$backup" | Out-Null
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $settings = @{}
+        foreach ($line in Get-Content -LiteralPath $backup) {
+            if ($line -match '(\{[0-9A-Fa-f-]{36}\}).*,(\d+)\s*$') {
+                $settings[$Matches[1].ToUpper()] = [int]$Matches[2]
+            }
+        }
+        Remove-Item -LiteralPath $backup -Force
+        $settings | ConvertTo-Json -Compress
+      changed_when: false
+      check_mode: false
+      register: prelim_auditpol_backup
+
+    - name: "PRELIM | Advanced Audit Policy Settings By Subcategory GUID | Set the settings fact"
+      ansible.builtin.set_fact:
+        discovered_auditpol_settings: "{{ prelim_auditpol_backup.stdout | from_json }}"

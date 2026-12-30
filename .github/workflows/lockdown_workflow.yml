@@ -2,17 +2,19 @@
 
 # This is a basic workflow to help you get started with Actions
 
-name: Ansible Remediate Devel Pipeline Validation
+name: Lockdown pipeline
 
 # Controls when the action will run.
 # Triggers the workflow on push or pull request
-# events but only for the devel branch and any branch that contains benchmark in name.
+# events for the devel, benchmark*, main and latest branches
 on:  # yamllint disable-line rule:truthy
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
     branches:
       - devel
       - benchmark*
+      - main
+      - latest
     paths:
       - '**.yml'
       - '**.sh'
@@ -23,26 +25,8 @@ on:  # yamllint disable-line rule:truthy
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 # This section contains all the jobs below that are running in the workflow.
 jobs:
-   # This will create messages for first time contributers and direct them to the Discord server
-  welcome:
-    runs-on: ubuntu-latest
-
-    permissions:
-      issues: write
-      pull-requests: write
-
-    steps:
-      - uses: actions/first-interaction@main
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          issue_message: |-
-              Congrats on opening your first issue and thank you for taking the time to help improve Ansible-Lockdown!
-              Please join in the conversation happening on the [Discord Server](https://www.lockdownenterprise.com/discord) as well.
-          pr_message: |-
-              Congrats on opening your first pull request and thank you for taking the time to help improve Ansible-Lockdown!
-              Please join in the conversation happening on the [Discord Server](https://www.lockdownenterprise.com/discord) as well.
-
   build-azure-windows:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     # Use the AWS self-hosted runner
     runs-on: self-hosted
     env:
@@ -67,9 +51,7 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it.
       - name: Clone ${{ github.event.repository.name }}
-        uses: actions/checkout@v7.0.0
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
+        uses: actions/checkout@v7.0.1
 
       - name: If a variable for IAC_BRANCH is set use that branch
         working-directory: .github/workflows
@@ -83,7 +65,7 @@ jobs:
 
       # Pull In OpenTofu Code For Windows Azure
       - name: Clone IaC Repository
-        uses: actions/checkout@v7.0.0
+        uses: actions/checkout@v7.0.1
         with:
           repository: ansible-lockdown/github_windows_IaC
           path: .github/workflows/github_windows_IaC
@@ -151,9 +133,23 @@ jobs:
 
       # Destroy The Azure Test System
       - name: Tofu Destroy
-        if: always() && env.ENABLE_DEBUG == 'false'
+        if: always() && env.ENABLE_DEBUG != 'true'
         env:
           # Imported from GitHub variables this is used to load the relevant OS.tfvars file
           OSVAR: ${{ vars.OSVAR }}
           TF_VAR_benchmark_type: ${{ vars.BENCHMARK_TYPE }}
         run: tofu destroy -var-file "${OSVAR}.tfvars" --auto-approve
+
+  # Publish this run's result as the pipeline badge for the target branch
+  badge:
+    needs: build-azure-windows
+    if: always() && contains(fromJSON('["success", "failure"]'), needs.build-azure-windows.result)
+    permissions:
+      contents: read
+    uses: ansible-lockdown/github_windows_IaC/.github/workflows/export_pipeline_badge.yml@self_hosted
+    with:
+      repo_name: ${{ github.repository }}
+      target: ${{ github.base_ref || github.ref_name }}
+      result: ${{ needs.build-azure-windows.result }}
+    secrets:
+      BADGE_PUSH_TOKEN: ${{ secrets.BADGE_PUSH_TOKEN }}
